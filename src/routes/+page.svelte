@@ -11,6 +11,7 @@ import { ensureAudioContext, isWebAudioSupported } from '$lib/utils/audio-contex
 import {
 	initStrudel,
 	playPattern,
+	setTempo,
 	stopAll,
 	triggerOnce,
 	validatePattern
@@ -68,6 +69,9 @@ function handlePlayToggle() {
 		}
 
 		try {
+			// Set the tempo BEFORE playing so Strudel uses our BPM
+			setTempo(currentTempo);
+
 			playPattern(code);
 			patternStore.setValid(true);
 			audioStore.play();
@@ -106,17 +110,9 @@ function handleCodeChange(newCode: string) {
 
 function handleTempoChange(newTempo: number) {
 	currentTempo = newTempo;
-	// Update Strudel tempo via setcps
-	if (browser && audioReady) {
-		try {
-			const cps = newTempo / 60 / 4; // BPM to cycles per second
-			const setcps = (window as unknown as { setcps?: (cps: number) => void }).setcps;
-			if (setcps) {
-				setcps(cps);
-			}
-		} catch {
-			// Ignore errors
-		}
+	// Update Strudel tempo
+	if (audioReady) {
+		setTempo(newTempo);
 	}
 }
 
