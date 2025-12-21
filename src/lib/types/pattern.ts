@@ -30,7 +30,7 @@ export interface Pattern {
 
 /** Default pattern state - using dirt-samples */
 export const DEFAULT_PATTERN: Pattern = {
-	code: 's("bd sd cp sd").slow(2)',
+	code: 's("bd sd cp sd")',
 	isValid: true,
 	visualParams: {
 		tempo: 120,

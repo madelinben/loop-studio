@@ -39,7 +39,7 @@ let {
 	isPlaying = false,
 	isAudioReady = false,
 	tempo = 120,
-	code = 's("bd sd cp sd").slow(2)',
+	code = 's("bd sd cp sd")',
 	error = null,
 	onPlayToggle,
 	onCodeChange,
@@ -51,7 +51,7 @@ let {
 let activeView = $state<ViewMode>('code');
 
 // Base pattern (without effects) - tracks the core pattern
-let basePattern = $state('s("bd sd cp sd").slow(2)');
+let basePattern = $state('s("bd sd cp sd")');
 
 // Visual control values
 let volume = $state(0.8);
@@ -59,20 +59,20 @@ let filter = $state(1.0);
 let delay = $state(0.0);
 let reverb = $state(0.0);
 
-// Timeline state
+// Timeline state - events match pattern: 4 sounds evenly spaced in 1 cycle
 let layers = $state<TimelineLayer[]>([
 	{
 		id: '1',
 		name: 'Layer 1',
 		icon: 'music',
 		color: 'bg-violet-500',
-		code: 's("bd sd cp sd").slow(2)',
+		code: 's("bd sd cp sd")',
 		muted: false,
 		events: [
-			{ id: crypto.randomUUID(), start: 0, duration: 0.125, label: 'bd' },
-			{ id: crypto.randomUUID(), start: 0.25, duration: 0.125, label: 'sd' },
-			{ id: crypto.randomUUID(), start: 0.5, duration: 0.125, label: 'cp' },
-			{ id: crypto.randomUUID(), start: 0.75, duration: 0.125, label: 'sd' }
+			{ id: crypto.randomUUID(), start: 0, duration: 0.2, label: 'bd' },
+			{ id: crypto.randomUUID(), start: 0.25, duration: 0.2, label: 'sd' },
+			{ id: crypto.randomUUID(), start: 0.5, duration: 0.2, label: 'cp' },
+			{ id: crypto.randomUUID(), start: 0.75, duration: 0.2, label: 'sd' }
 		]
 	}
 ]);

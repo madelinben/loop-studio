@@ -154,6 +154,32 @@ export function cpsToBpm(cps: number): number {
 }
 
 /**
+ * Set the CPS (cycles per second) for Strudel playback
+ * @param cps - Cycles per second
+ */
+export function setCPS(cps: number): void {
+	if (!strudelInitialized || typeof window === 'undefined') return;
+
+	try {
+		const setcps = (window as unknown as { setcps?: (cps: number) => void }).setcps;
+		if (setcps) {
+			setcps(cps);
+			console.log(`Set CPS to ${cps} (${cpsToBpm(cps)} BPM)`);
+		}
+	} catch (error) {
+		console.warn('Failed to set CPS:', error);
+	}
+}
+
+/**
+ * Set the tempo in BPM for Strudel playback
+ * @param bpm - Beats per minute
+ */
+export function setTempo(bpm: number): void {
+	setCPS(bpmToCps(bpm));
+}
+
+/**
  * Trigger a sound once (preview/one-shot)
  * Plays the pattern briefly then silences it
  * @param code - Strudel pattern code for the sound
