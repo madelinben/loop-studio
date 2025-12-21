@@ -41,19 +41,6 @@ function handleBpmInput(e: Event) {
 </script>
 
 <header class="h-16 bg-zinc-900 border-b border-zinc-800 flex items-center px-4 gap-4">
-	<!-- Logo -->
-	<div class="flex items-center gap-2">
-		<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-teal-400 flex items-center justify-center">
-			<span class="text-white font-bold text-sm">L</span>
-		</div>
-		<span class="text-lg font-bold text-zinc-100 hidden sm:block">
-			<span class="text-violet-400">Loop</span> Studio
-		</span>
-	</div>
-
-	<!-- Divider -->
-	<div class="w-px h-8 bg-zinc-700 hidden sm:block"></div>
-
 	<!-- Transport -->
 	<div class="flex items-center gap-3">
 		<button
