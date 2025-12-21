@@ -503,8 +503,9 @@ function handleVocalGenerate(code: string) {
 let animationId: number | null = null;
 let audioStartTime: number | null = null; // AudioContext time when playback started
 
-// Strudel's look-ahead latency in seconds (audio is scheduled ahead of visual time)
-const STRUDEL_LATENCY = 0.1; // 100ms look-ahead is typical
+// Strudel's look-ahead latency in seconds
+// Audio is scheduled ahead of time, so we SUBTRACT this to delay the visual playhead
+const STRUDEL_LATENCY = 0.15; // ~150ms typical look-ahead + audio output latency
 
 // Get Strudel's CPS from the window
 function getStrudelCPS(): number {
@@ -559,10 +560,10 @@ function updatePlayhead() {
 	const cps = getStrudelCPS();
 
 	if (currentAudioTime >= 0 && audioStartTime !== null) {
-		// Calculate elapsed time in the audio context (accounts for actual audio scheduling)
-		// Add latency offset to sync visual with audio output
-		const elapsedAudioTime = currentAudioTime - audioStartTime + STRUDEL_LATENCY;
-		const cyclesElapsed = elapsedAudioTime * cps;
+		// Calculate elapsed time in the audio context
+		// SUBTRACT latency to delay the visual playhead to match when audio is actually heard
+		const elapsedAudioTime = currentAudioTime - audioStartTime - STRUDEL_LATENCY;
+		const cyclesElapsed = Math.max(0, elapsedAudioTime * cps); // Prevent negative at start
 		// Position within current cycle (0-1)
 		playheadPosition = cyclesElapsed % 1;
 	} else {
