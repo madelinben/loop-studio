@@ -36,7 +36,8 @@ interface Props {
 
 let { onPreview, onDragStart }: Props = $props();
 
-// Strudel dirt-samples categories
+// Strudel sounds - samples from dirt-samples and built-in synths
+// Synths use note() syntax, samples use s() syntax
 const categories: AssetCategory[] = [
 	{
 		id: 'drums',
@@ -49,7 +50,7 @@ const categories: AssetCategory[] = [
 			{ id: 'hh', name: 'Hi-Hat', code: 's("hh")' },
 			{ id: 'oh', name: 'Open Hat', code: 's("oh")' },
 			{ id: 'cp', name: 'Clap', code: 's("cp")' },
-			{ id: 'rim', name: 'Rim', code: 's("rim")' },
+			{ id: 'cr', name: 'Crash', code: 's("cr")' },
 			{ id: 'lt', name: 'Low Tom', code: 's("lt")' },
 			{ id: 'mt', name: 'Mid Tom', code: 's("mt")' },
 			{ id: 'ht', name: 'High Tom', code: 's("ht")' }
@@ -63,7 +64,7 @@ const categories: AssetCategory[] = [
 		sounds: [
 			{ id: 'bass', name: 'Bass', code: 's("bass")' },
 			{ id: 'bass3', name: 'Bass 3', code: 's("bass3")' },
-			{ id: 'jungbass', name: 'Jungle Bass', code: 's("jungbass")' }
+			{ id: 'wobble', name: 'Wobble', code: 's("wobble")' }
 		]
 	},
 	{
@@ -72,9 +73,11 @@ const categories: AssetCategory[] = [
 		icon: Waves,
 		color: 'bg-violet-500',
 		sounds: [
-			{ id: 'superpiano', name: 'Super Piano', code: 's("superpiano")' },
-			{ id: 'supersaw', name: 'Supersaw', code: 's("supersaw")' },
-			{ id: 'supersquare', name: 'Super Square', code: 's("supersquare")' }
+			// These are built-in WebAudio synths - need note() for pitch
+			{ id: 'sawtooth', name: 'Saw', code: 'note("c3").sound("sawtooth")' },
+			{ id: 'square', name: 'Square', code: 'note("c3").sound("square")' },
+			{ id: 'triangle', name: 'Triangle', code: 'note("c3").sound("triangle")' },
+			{ id: 'sine', name: 'Sine', code: 'note("c3").sound("sine")' }
 		]
 	},
 	{
@@ -84,8 +87,8 @@ const categories: AssetCategory[] = [
 		color: 'bg-teal-500',
 		sounds: [
 			{ id: 'piano', name: 'Piano', code: 's("piano")' },
-			{ id: 'rhodes', name: 'Rhodes', code: 's("rhodes")' },
-			{ id: 'epiano', name: 'E-Piano', code: 's("epiano")' }
+			{ id: 'gtr', name: 'Guitar', code: 's("gtr")' },
+			{ id: 'pluck', name: 'Pluck', code: 's("pluck")' }
 		]
 	},
 	{
@@ -97,7 +100,7 @@ const categories: AssetCategory[] = [
 			{ id: 'tabla', name: 'Tabla', code: 's("tabla")' },
 			{ id: 'hand', name: 'Hand Perc', code: 's("hand")' },
 			{ id: 'shaker', name: 'Shaker', code: 's("shaker")' },
-			{ id: 'tambourine', name: 'Tambourine', code: 's("tambourine")' }
+			{ id: 'cb', name: 'Cowbell', code: 's("cb")' }
 		]
 	},
 	{
@@ -106,9 +109,9 @@ const categories: AssetCategory[] = [
 		icon: Zap,
 		color: 'bg-pink-500',
 		sounds: [
-			{ id: 'noise', name: 'Noise', code: 's("noise")' },
-			{ id: 'click', name: 'Click', code: 's("click")' },
-			{ id: 'blip', name: 'Blip', code: 's("blip")' }
+			{ id: 'hc', name: 'Hi Conga', code: 's("hc")' },
+			{ id: 'mc', name: 'Mid Conga', code: 's("mc")' },
+			{ id: 'lc', name: 'Low Conga', code: 's("lc")' }
 		]
 	}
 ];
