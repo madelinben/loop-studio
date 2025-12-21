@@ -1,11 +1,15 @@
 <!--
 Sync Impact Report:
-- Version change: N/A → 1.0.0 (initial ratification)
-- Added sections: All (initial constitution)
+- Version change: 1.2.0 → 1.3.0 (MINOR - new principles added)
+- Added sections:
+  - Principle XI: Visual Audio Components
+- Modified sections:
+  - Principle II: Added audio/visualizer and audio/timeline to component structure
+- Removed sections: None
 - Templates requiring updates:
   - ✅ plan-template.md (no changes needed - constitution compatible)
   - ✅ spec-template.md (no changes needed - constitution compatible)
-  - ✅ tasks-template.md (tests section marked optional per principle)
+  - ✅ tasks-template.md (no changes needed - constitution compatible)
 - Follow-up TODOs: None
 -->
 
@@ -32,8 +36,8 @@ All user-facing UI components MUST be developed as primitive, reusable component
 ```
 components/
 ├── primitives/          # Atomic building blocks
-│   ├── buttons/         # Button, IconButton, ToggleButton
-│   ├── fields/          # Input, Select, Checkbox, Slider, Range
+│   ├── buttons/         # Button, IconButton, PlayButton
+│   ├── fields/          # Input, Select, Checkbox, Slider, Knob
 │   ├── typography/      # Text, Heading, Label, Caption
 │   └── feedback/        # Spinner, Progress, Toast, Badge
 ├── composites/          # Composed from primitives
@@ -42,13 +46,14 @@ components/
 │   ├── modals/          # Modal, Dialog, Drawer
 │   └── forms/           # FormField, SearchBar, FileUpload
 ├── audio/               # Domain-specific audio components
-│   ├── waveform/        # WaveformDisplay, WaveformEditor
-│   ├── controls/        # PlayButton, VolumeSlider, Timeline
-│   ├── mixer/           # Track, Channel, Fader
-│   └── effects/         # EffectRack, EffectKnob, Visualizer
+│   ├── controls/        # TransportBar, VolumeSlider
+│   ├── editor/          # CodeEditor
+│   ├── timeline/        # Timeline, Playhead
+│   ├── visualizer/      # AudioVisualizer (p5.js-based)
+│   └── effects/         # EffectRack, Stompbox
 └── layout/              # Page-level layout components
-    ├── containers/      # Container, Grid, Stack, Flex
-    └── sections/        # Header, Footer, Sidebar, Main
+    ├── containers/      # Panel, Container, Grid, Stack
+    └── sections/        # StudioMain, AssetSidebar, EffectsFooter
 ```
 
 **Storybook Stories** (in `src/stories/`):
@@ -56,6 +61,7 @@ components/
 - Each component MUST have a corresponding `.stories.svelte` file
 - Stories MUST demonstrate all component variants and states
 - Stories MUST be purely visual—no business logic
+- Stories MUST reuse primitive components from `src/lib/components/primitives/`
 
 **Rationale**: Storybook-first development ensures components are reusable, testable in isolation, and have consistent APIs before integration.
 
@@ -134,6 +140,140 @@ This project does NOT require automated tests for the MVP phase:
 
 **Rationale**: For a creative tool MVP, rapid iteration on audio features takes priority over test coverage. Testing discipline can be introduced when the product stabilizes.
 
+### VIII. Mobile-First Responsive Design
+
+All visual components MUST be responsive and follow mobile-first design principles:
+
+**Requirements**:
+- Design for mobile screens first (320px minimum width), then enhance for larger screens
+- Use CSS media queries with `min-width` breakpoints (mobile-first approach)
+- All interactive elements MUST be touch-friendly (minimum 44px tap targets)
+- Layout MUST adapt gracefully across breakpoints: mobile (320px+), tablet (768px+), desktop (1024px+)
+- No horizontal scrolling on any screen size
+- Images and media MUST be responsive and not overflow containers
+
+**Breakpoint Strategy** (use Tailwind prefixes):
+```css
+/* Mobile first - base styles (default) */
+/* sm: 640px+ */
+/* md: 768px+ (tablet) */
+/* lg: 1024px+ (desktop) */
+/* xl: 1280px+ */
+/* 2xl: 1536px+ */
+```
+
+**Rationale**: Mobile-first ensures the core experience works on constrained devices, and progressive enhancement adds richness for larger screens. Most users start on mobile.
+
+### IX. Lightweight Simplicity
+
+Implementation MUST prioritize simplicity and lightweight solutions:
+
+**Requirements**:
+- Avoid over-engineering; implement the simplest solution that meets requirements
+- Minimize external dependencies; prefer native APIs and built-in features
+- Keep bundle sizes small; lazy-load heavy features
+- Use progressive enhancement over feature-packed initial loads
+- Prefer composition of simple primitives over complex abstractions
+- Code should be readable and maintainable by any developer
+
+**Anti-patterns to Avoid**:
+- Adding abstraction layers without clear benefit
+- Installing packages for simple functionality
+- Building for hypothetical future requirements (YAGNI)
+- Complex state management when simple stores suffice
+
+**Rationale**: Lightweight implementations load faster, are easier to maintain, and provide better user experience especially on mobile devices.
+
+### X. Styling & Icon Standards
+
+All styling and iconography MUST follow these standards for consistency:
+
+**Tailwind CSS (Required)**:
+- All styles MUST be implemented using Tailwind CSS utility classes
+- No custom CSS files except for Tailwind imports and CodeMirror/third-party theming
+- Use Tailwind's design tokens (colors, spacing, typography) exclusively
+- Responsive styles MUST use Tailwind's breakpoint prefixes (`sm:`, `md:`, `lg:`, `xl:`)
+
+**Component Variants with tailwind-variants**:
+- Use `tailwind-variants` package for components with multiple variants
+- Define variant styles as typed props for compile-time safety
+- Example pattern:
+```typescript
+import { tv } from 'tailwind-variants';
+
+const button = tv({
+  base: 'inline-flex items-center justify-center rounded-lg font-medium transition-colors',
+  variants: {
+    variant: {
+      primary: 'bg-violet-600 text-white hover:bg-violet-700',
+      secondary: 'bg-zinc-700 text-zinc-100 hover:bg-zinc-600',
+      ghost: 'bg-transparent text-zinc-300 hover:bg-zinc-800'
+    },
+    size: {
+      sm: 'px-3 py-1.5 text-sm',
+      md: 'px-4 py-2 text-base',
+      lg: 'px-6 py-3 text-lg'
+    }
+  },
+  defaultVariants: {
+    variant: 'primary',
+    size: 'md'
+  }
+});
+```
+
+**Lucide Icons (Required)**:
+- All icons MUST use `lucide-svelte` package
+- No inline SVG icons or other icon libraries
+- Import icons individually for tree-shaking:
+```svelte
+<script>
+  import { Play, Pause, Volume2 } from 'lucide-svelte';
+</script>
+
+<Play size={20} />
+```
+- Use the `size` prop for icon sizing (Lucide standard)
+
+**Rationale**: Standardizing on Tailwind CSS ensures consistent styling, tailwind-variants provides type-safe variant management, and Lucide icons offer a comprehensive, consistent icon set with optimal bundle size through tree-shaking.
+
+### XI. Visual Audio Components
+
+The studio interface MUST include rich visual feedback for audio manipulation:
+
+**Timeline Visualizer (Required)**:
+- Display a visual timeline showing the loop structure
+- Render instrument notes/events on tracks with distinct colors
+- Include a playhead indicator that moves with playback
+- Support click-to-seek functionality
+- Responsive across all screen sizes
+
+**Audio Visualizer (Required)**:
+- Implement Winamp-style audio visualization using p5.js (`p5-svelte`)
+- Support multiple visualization styles (bars, wave, circular, particles)
+- Colorful, animated visuals that react to audio playback
+- Use simulated audio data when audio analyzer is not available
+- Colors should align with the Tailwind palette (violet/teal theme)
+
+**Visual Controls (Required)**:
+- Provide Knob components for rotary controls (volume, filter, effects)
+- Provide Slider components for linear controls (tempo, mix)
+- Both Knob and Slider MUST support:
+  - Touch/drag interaction
+  - Mouse wheel adjustment
+  - Keyboard accessibility (arrow keys)
+  - Value display with custom formatting
+  - Multiple color variants
+- Controls MUST update Strudel parameters in real-time
+
+**Dual Interface Modes**:
+- **Code Mode**: Full Strudel code editor with syntax highlighting
+- **Visual Mode**: Knob/slider DJ deck interface for non-coders
+- Both modes MUST stay synchronized (bidirectional sync)
+- Mode switching MUST NOT interrupt audio playback
+
+**Rationale**: Visual feedback transforms the coding tool into an accessible music creation experience, enabling both developers and non-coders to interact with Strudel patterns intuitively.
+
 ## Project Structure
 
 ### Source Organization
@@ -176,8 +316,11 @@ loop-studio/
 
 1. **Component Development** (if UI required):
    - Create component in `src/lib/components/[category]/`
+   - Use `tailwind-variants` for variant styling
+   - Use `lucide-svelte` for all icons
    - Create corresponding story in `src/stories/[category]/`
    - Develop and test in Storybook isolation
+   - Verify responsive behavior at all breakpoints
 
 2. **Route Implementation**:
    - Create route files in `src/routes/`
@@ -188,6 +331,7 @@ loop-studio/
    - Run `pnpm biome:check` to verify linting and formatting
    - Run `pnpm check` for TypeScript validation
    - Visual verification in Storybook and browser
+   - Test on mobile viewport sizes
 
 ### Package Management
 
@@ -213,4 +357,4 @@ loop-studio/
 - Deviations require explicit justification in the feature specification
 - Use `.specify/` documentation for feature planning and tracking
 
-**Version**: 1.0.0 | **Ratified**: 2024-12-20 | **Last Amended**: 2024-12-20
+**Version**: 1.3.0 | **Ratified**: 2024-12-20 | **Last Amended**: 2024-12-20
