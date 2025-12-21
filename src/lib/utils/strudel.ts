@@ -155,7 +155,7 @@ export function cpsToBpm(cps: number): number {
 
 /**
  * Trigger a sound once (preview/one-shot)
- * Uses .fast(16) to play immediately without waiting for cycle
+ * Plays the pattern briefly then silences it
  * @param code - Strudel pattern code for the sound
  */
 export function triggerOnce(code: string): void {
@@ -169,10 +169,16 @@ export function triggerOnce(code: string): void {
 			evaluateFn || (window as unknown as { evaluate: (code: string) => void }).evaluate;
 
 		if (evalFn) {
-			// Use .fast(16) to trigger quickly and .firstOf(1) to play just once
-			// This minimizes delay by speeding up the cycle
-			const quickCode = `${code}.fast(16).firstOf(1)`;
-			evalFn(quickCode);
+			// Just evaluate the pattern - it will play once per cycle
+			evalFn(code);
+
+			// Hush after a brief moment to stop the pattern from looping
+			setTimeout(() => {
+				const hush = hushFn || (window as unknown as { hush: () => void }).hush;
+				if (hush) {
+					hush();
+				}
+			}, 300);
 		}
 	} catch (error) {
 		console.debug('Preview sound failed:', error);
