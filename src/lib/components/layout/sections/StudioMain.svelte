@@ -501,7 +501,10 @@ function handleVocalGenerate(code: string) {
 
 // Playhead sync with Strudel audio
 let animationId: number | null = null;
-let playbackStartTime: number | null = null;
+let audioStartTime: number | null = null; // AudioContext time when playback started
+
+// Strudel's look-ahead latency in seconds (audio is scheduled ahead of visual time)
+const STRUDEL_LATENCY = 0.1; // 100ms look-ahead is typical
 
 // Get Strudel's CPS from the window
 function getStrudelCPS(): number {
@@ -509,7 +512,8 @@ function getStrudelCPS(): number {
 	try {
 		const getcps = (window as unknown as { getcps?: () => number }).getcps;
 		if (getcps) {
-			return getcps();
+			const cps = getcps();
+			if (cps > 0) return cps;
 		}
 	} catch {
 		// Fallback
@@ -518,21 +522,26 @@ function getStrudelCPS(): number {
 	return tempo / 60 / 4;
 }
 
-// Try to get Strudel's draw context for cycle position
-function getStrudelCyclePosition(): number {
-	if (!browser) return -1;
+// Get Strudel's audio context for timing
+function getStrudelAudioContext(): AudioContext | null {
+	if (!browser) return null;
 	try {
-		const getDrawContext = (
-			window as unknown as { getDrawContext?: () => { cycleTime?: number } }
-		).getDrawContext;
-		if (getDrawContext) {
-			const ctx = getDrawContext();
-			if (ctx && typeof ctx.cycleTime === 'number') {
-				return ctx.cycleTime % 1;
-			}
+		const getAudioContext = (window as unknown as { getAudioContext?: () => AudioContext })
+			.getAudioContext;
+		if (getAudioContext) {
+			return getAudioContext();
 		}
 	} catch {
 		// Fallback
+	}
+	return null;
+}
+
+// Get the current audio time from Strudel
+function getAudioTime(): number {
+	const ctx = getStrudelAudioContext();
+	if (ctx) {
+		return ctx.currentTime;
 	}
 	return -1;
 }
@@ -546,18 +555,19 @@ function updatePlayhead() {
 		return;
 	}
 
-	// Try to use Strudel's cycle position first
-	const strudelPos = getStrudelCyclePosition();
-	if (strudelPos >= 0) {
-		playheadPosition = strudelPos;
-	} else if (playbackStartTime !== null) {
-		// Fallback: calculate based on elapsed time since playback started
-		const now = performance.now();
-		const elapsedMs = now - playbackStartTime;
-		const cps = getStrudelCPS();
-		const msPerCycle = 1000 / cps;
+	const currentAudioTime = getAudioTime();
+	const cps = getStrudelCPS();
+
+	if (currentAudioTime >= 0 && audioStartTime !== null) {
+		// Calculate elapsed time in the audio context (accounts for actual audio scheduling)
+		// Add latency offset to sync visual with audio output
+		const elapsedAudioTime = currentAudioTime - audioStartTime + STRUDEL_LATENCY;
+		const cyclesElapsed = elapsedAudioTime * cps;
 		// Position within current cycle (0-1)
-		playheadPosition = (elapsedMs % msPerCycle) / msPerCycle;
+		playheadPosition = cyclesElapsed % 1;
+	} else {
+		// No audio context available, use best-effort timing
+		playheadPosition = 0;
 	}
 
 	animationId = requestAnimationFrame(updatePlayhead);
@@ -565,14 +575,19 @@ function updatePlayhead() {
 
 $effect(() => {
 	if (isPlaying) {
-		// Record when playback started for fallback timing
-		playbackStartTime = performance.now();
+		// Record the audio context time when playback started
+		const audioTime = getAudioTime();
+		if (audioTime >= 0) {
+			audioStartTime = audioTime;
+		} else {
+			audioStartTime = null;
+		}
 		// Start animation loop
 		updatePlayhead();
 	} else {
 		// Reset playhead to start when stopped
 		playheadPosition = 0;
-		playbackStartTime = null;
+		audioStartTime = null;
 		if (animationId) {
 			cancelAnimationFrame(animationId);
 			animationId = null;
