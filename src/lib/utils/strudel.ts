@@ -3,7 +3,11 @@
  * Provides type-safe interface to Strudel's live coding functionality
  */
 
+import { PUBLIC_STRUDEL_SAMPLES_URL } from '$env/static/public';
 import { ensureAudioContext, isAudioInitialized } from './audio-context';
+
+// Samples URL from environment, with fallback to default
+const SAMPLES_URL = PUBLIC_STRUDEL_SAMPLES_URL || 'github:tidalcycles/dirt-samples';
 
 let strudelInitialized = false;
 let currentPattern: string = '';
@@ -27,12 +31,12 @@ export async function initStrudel(): Promise<void> {
 			// Import and initialize Strudel with sample loading
 			const strudel = await import('@strudel/web');
 
-			// Initialize with dirt-samples for audio
+			// Initialize with samples from configured URL
 			await strudel.initStrudel({
 				prebake: async () => {
-					// Load dirt-samples from CDN
+					// Load samples from environment-configured URL
 					await (window as unknown as { samples: (url: string) => Promise<void> }).samples(
-						'github:tidalcycles/dirt-samples'
+						SAMPLES_URL
 					);
 				}
 			});
